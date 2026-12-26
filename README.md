@@ -233,7 +233,7 @@ fact_cashflows	Cashflow transactions
 
 ⸻
 
-Data Quality Framework
+## Data Quality Framework
 
 Implements a reusable data-quality framework covering:
 
@@ -450,16 +450,16 @@ Schemas:
 ## Project Information
 
 ```text
-| Attribute | Details |
+| Attribute     | Details |
 |---|---|
-| Project | Enterprise Databricks Lakehouse |
-| Architecture | Medallion Architecture (Bronze, Silver, Gold) |
-| Platform | Databricks Free Edition |
-| Language | Python / PySpark |
-| Storage | Delta Lake |
-| Governance | Unity Catalog |
+| Project       | Enterprise Databricks Lakehouse |
+| Architecture  | Medallion Architecture (Bronze, Silver, Gold) |
+| Platform      | Databricks Free Edition |
+| Language      | Python / PySpark |
+| Storage       | Delta Lake |
+| Governance    | Unity Catalog |
 | Data Modeling | Kimball Star Schema |
-| Author | Tajamul Hussain |
+| Author        | Tajamul Hussain |
 ```
 ⸻
 
