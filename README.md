@@ -363,13 +363,12 @@ Source-to-Target Mapping	Source datasets and transformation mappings
 
 ⸻
 
-Repository Structure
+## Repository Structure
 
+```text
 enterprise-databricks-lakehouse/
-│
 ├── README.md
 ├── .gitignore
-│
 ├── notebooks/
 │   ├── 00_environment_setup.py
 │   ├── 01_generate_sample_data.py
@@ -381,14 +380,14 @@ enterprise-databricks-lakehouse/
 │   ├── 07_incremental_processing.py
 │   ├── 08_error_handling_and_recovery.py
 │   └── 09_delta_optimization.py
-│
 ├── docs/
 │   ├── architecture.md
 │   ├── business_requirements.md
 │   └── source_to_target_mapping.md
-│
 └── .github/
     └── workflows/
+        └── ci.yml
+```
 
 ⸻
 
@@ -448,18 +447,20 @@ Future Enhancements
 
 ⸻
 
-Project Information
+## Project Information
 
-Attribute	Details
-Project	Enterprise Databricks Lakehouse
-Architecture	Medallion Architecture
-Platform	Databricks Free Edition
-Language	Python / PySpark
-Storage	Delta Lake
-Governance	Unity Catalog
-Data Modeling	Kimball Star Schema
-Author	Tajamul Hussain
-
+```text
+| Attribute | Details |
+|---|---|
+| Project | Enterprise Databricks Lakehouse |
+| Architecture | Medallion Architecture (Bronze, Silver, Gold) |
+| Platform | Databricks Free Edition |
+| Language | Python / PySpark |
+| Storage | Delta Lake |
+| Governance | Unity Catalog |
+| Data Modeling | Kimball Star Schema |
+| Author | Tajamul Hussain |
+```
 ⸻
 
 <p align="center">
