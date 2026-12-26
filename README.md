@@ -81,9 +81,8 @@ Architecture
 
 The platform uses a layered architecture to separate raw ingestion, data transformation, and business-ready analytical datasets.
 
+```mermaid
 flowchart TB
-
-flowchart LR
 
     A["Source Data<br/>CSV | JSON | Excel"] --> B["Bronze<br/>Raw Data"]
 
@@ -128,7 +127,7 @@ flowchart LR
     class E analytics
 
     class F,G platform
-
+```
 Architecture Layers
 
 Layer	Responsibility	Storage
