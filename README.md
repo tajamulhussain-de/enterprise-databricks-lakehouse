@@ -1,10 +1,46 @@
-# enterprise-databricks-lakehouse
-End-to-end enterprise data engineering platform using Azure Databricks, PySpark, Delta Lake, Unity Catalog and Medallion Architecture.
 Enterprise Databricks Lakehouse
+
+End-to-End Enterprise Data Engineering Platform
+
+An enterprise-style financial data engineering platform built using Azure Databricks, PySpark, Delta Lake, Unity Catalog, and Medallion Architecture.
+
+<p align="left">
+  <img src="https://img.shields.io/badge/Databricks-Free%20Edition-FF3621?style=for-the-badge&logo=databricks&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
+  <img src="https://img.shields.io/badge/PySpark-Apache%20Spark-E25A1C?style=for-the-badge&logo=apachespark&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Delta%20Lake-Storage-003366?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Unity%20Catalog-Governance-FF3621?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Architecture-Medallion-blue?style=for-the-badge"/>
+</p>
+
+⸻
+
+Table of Contents
+
+1. Project Overview
+2. Architecture
+3. Technology Stack
+4. Source Datasets
+5. Project Implementation
+6. Data Quality Framework
+7. Incremental Processing
+8. Error Handling and Recovery
+9. Delta Lake Optimization
+10. Workflow Orchestration
+11. Notebook Execution Sequence
+12. Project Results
+13. Documentation
+14. Repository Structure
+15. Setup and Execution
+16. Current Limitations
+17. Future Enhancements
+18. Project Information
+
+⸻
 
 Project Overview
 
-This project demonstrates an enterprise-style Lakehouse platform built using Databricks, PySpark, Delta Lake and Unity Catalog.
+This project demonstrates an enterprise-style Lakehouse platform built using Databricks, PySpark, Delta Lake, and Unity Catalog.
 
 It implements an end-to-end financial data engineering pipeline that ingests multiple source formats, applies data cleansing and business rules, creates analytical data models, and prepares business-ready datasets.
 
@@ -12,9 +48,38 @@ The solution follows the Medallion Architecture:
 
 Bronze → Silver → Gold
 
-The project uses six synthetic financial datasets containing 21,000 initial records.
+## Architecture
+
+The following diagram illustrates the high-level architecture of the Enterprise Databricks Lakehouse, including data ingestion, Medallion layers, governance, orchestration, and analytical consumption.
+
+<p align="center">
+  <img src="images/enterprise_databricks_lakehouse_architecture.png"
+       alt="Enterprise Databricks Lakehouse Architecture"
+       width="100%">
+</p>
+
+The platform processes six synthetic financial datasets containing 21,000 initial records.
+
+Key Capabilities
+
+* Multi-format data ingestion (CSV, JSON, Excel).
+* Distributed data processing using PySpark.
+* Medallion Architecture implementation.
+* Delta Lake storage and transformations.
+* Unity Catalog-based data governance.
+* Reusable data-quality framework.
+* Financial data reconciliation.
+* Kimball-style dimensional modeling.
+* Customer-level incremental processing.
+* Batch error tracking and recovery preparation.
+* Delta Lake optimization.
+* Databricks Workflow orchestration.
+
+⸻
 
 Architecture
+
+The platform uses a layered architecture to separate raw ingestion, data transformation, and business-ready analytical datasets.
 
 flowchart TD
     A[Financial Source Data]
@@ -33,64 +98,90 @@ flowchart TD
     F --> H[Dimensional Star Schema]
     G --> I[Analytics and Reporting]
     H --> I
-    J[Unity Catalog] -. Governance .-> D
+    J[Unity Catalog]
+    J -. Governance .-> D
     J -. Governance .-> E
     J -. Governance .-> F
-    K[Databricks Workflows] -. Orchestration .-> C
+    K[Databricks Workflows]
+    K -. Orchestration .-> C
     K -. Orchestration .-> E
     K -. Orchestration .-> F
+
+Architecture Layers
+
+Layer	Responsibility	Storage
+Bronze	Raw ingestion and ingestion metadata	Delta Tables
+Silver	Cleansing, standardization and business rules	Delta Tables
+Gold	Aggregations and dimensional models	Delta Tables
+
+⸻
 
 Technology Stack
 
 Category	Technology
 Cloud Data Platform	Databricks Free Edition
 Programming	Python
-Distributed Processing	PySpark
+Distributed Processing	PySpark, Apache Spark
 Query Language	Spark SQL
 Storage Format	Delta Lake
 Data Governance	Unity Catalog
 Architecture	Medallion Architecture
-Data Modelling	Kimball Star Schema
+Data Modeling	Kimball Star Schema
 Workflow Orchestration	Databricks Workflows
 CI Integration	GitHub Actions
 Excel Processing	pandas, openpyxl
 Version Control	Git, GitHub
 
+⸻
+
 Source Datasets
 
-The platform processes six synthetic financial datasets.
+The platform processes six synthetic financial datasets in multiple formats.
 
 Dataset	Format	Initial Records
-Customer	CSV	1,000
-Account	CSV	1,500
+Customers	CSV	1,000
+Accounts	CSV	1,500
 Transactions	JSON	10,000
 Securities	Excel	500
 Positions	CSV	5,000
 Cashflows	CSV	3,000
 Total		21,000
 
-Sample datasets include deliberately introduced data-quality issues to demonstrate cleansing and business rule enforcement.
+Sample datasets include deliberately introduced data-quality issues to demonstrate cleansing, standardization, and business-rule enforcement.
+
+⸻
 
 Project Implementation
 
 1. Bronze Layer – Data Ingestion
 
-* Ingests CSV, JSON and Excel datasets.
-* Stores raw source data as Delta tables.
-* Captures source system, filename, ingestion timestamp and batch ID.
-* Uses reusable ingestion logic.
+Responsible for ingesting source datasets and preserving raw data.
+
+Implementation includes:
+
+* Ingestion of CSV, JSON, and Excel datasets.
+* Raw data storage using Delta tables.
+* Source metadata capture.
+* Filename and ingestion timestamp tracking.
+* Batch ID tracking.
+* Reusable ingestion logic.
 
 2. Silver Layer – Data Cleansing
 
-* Applies data type conversions and standardization.
-* Implements mandatory-field checks.
-* Validates email formats and allowed business values.
-* Checks referential integrity.
-* Filters records that fail implemented cleansing rules.
+Transforms raw data into standardized and reliable datasets.
+
+Implementation includes:
+
+* Data type conversions and standardization.
+* Mandatory-field checks.
+* Email format validation.
+* Allowed business-value checks.
+* Referential integrity checks.
+* Filtering records that fail implemented cleansing rules.
 
 3. Gold Layer – Business Transformations
 
-Creates four business-ready aggregate tables:
+Creates four business-ready aggregate tables.
 
 Gold Table	Business Purpose
 customer_summary	Customer-level account balance summary
@@ -98,24 +189,30 @@ account_monthly_transactions	Monthly transaction activity
 security_exposure	Security-level investment exposure
 monthly_cashflows	Monthly cashflow reporting
 
-4. Dimensional Modelling
+⸻
 
-Implements a Kimball-style star schema.
+Dimensional Modeling
+
+Implements a Kimball-style Star Schema to support analytical reporting and business intelligence.
 
 Dimension Tables
 
-* dim_customer
-* dim_account
-* dim_security
-* dim_date
+Dimension	Description
+dim_customer	Customer attributes
+dim_account	Account attributes
+dim_security	Security attributes
+dim_date	Calendar and date attributes
 
 Fact Tables
 
-* fact_transactions
-* fact_positions
-* fact_cashflows
+Fact	Description
+fact_transactions	Transaction-level financial activity
+fact_positions	Investment position information
+fact_cashflows	Cashflow transactions
 
-5. Data Quality Framework
+⸻
+
+Data Quality Framework
 
 Implements a reusable data-quality framework covering:
 
@@ -130,7 +227,9 @@ Selected data-quality results are persisted in:
 
 de_portfolio.gold.data_quality_results
 
-6. Incremental Processing
+⸻
+
+Incremental Processing
 
 Demonstrates customer-level incremental processing using:
 
@@ -140,38 +239,49 @@ Demonstrates customer-level incremental processing using:
 * Delta Lake MERGE.
 * Processing status management.
 
-Incremental processing is currently implemented as a customer-level pilot.
+Implementation scope: Incremental processing is currently implemented as a customer-level pilot.
 
-7. Error Handling and Recovery
+⸻
 
-Demonstrates:
+Error Handling and Recovery
+
+Implements batch-level error tracking and recovery preparation.
+
+Capabilities include:
 
 * Batch status tracking.
 * Processing attempt tracking.
-* Error metadata.
+* Error metadata capture.
 * Stale batch identification.
 * Retry eligibility identification.
 
-The current implementation demonstrates recovery preparation rather than fully automated retries.
+Implementation scope: The current implementation demonstrates recovery preparation rather than fully automated retry execution.
 
-8. Delta Lake Optimization
+⸻
 
-Demonstrates:
+Delta Lake Optimization
+
+Demonstrates Delta Lake performance optimization techniques:
 
 * OPTIMIZE operations.
 * ZORDER on selected Gold fact tables.
 * Delta table history inspection.
 
-9. Workflow Orchestration
+⸻
 
-The Databricks Workflow enterprise_lakehouse_pipeline orchestrates the main processing sequence:
+Workflow Orchestration
 
-1. Environment setup
-2. Bronze ingestion
-3. Silver cleansing
-4. Gold aggregations
-5. Gold star schema
-6. Data quality framework
+The Databricks Workflow enterprise_lakehouse_pipeline orchestrates the main processing sequence.
+
+Execution Order	Notebook
+1	Environment setup
+2	Bronze ingestion
+3	Silver cleansing
+4	Gold aggregations
+5	Gold star schema
+6	Data quality framework
+
+⸻
 
 Notebook Execution Sequence
 
@@ -187,28 +297,26 @@ Notebook	Description
 08_error_handling_and_recovery	Batch recovery framework
 09_delta_optimization	Optimize Gold Delta tables
 
-Execution note: Run Notebook 01 separately to generate the sample datasets before executing the main pipeline workflow.
+Execution Note: Run Notebook 01_generate_sample_data separately to generate the sample datasets before executing the main pipeline workflow.
 
-Documentation
-
-Detailed project documentation:
-
-* Architecture Documentation
-* Business Requirements
-* Source-to-Target Mapping
+⸻
 
 Project Results
 
 Bronze-to-Silver Processing
 
-Dataset	Bronze	Silver
-Customer	1,000	998
-Account	1,500	1,491
+The following results demonstrate the transformation of source records into cleansed Silver datasets.
+
+Dataset	Bronze Records	Silver Records
+Customers	1,000	998
+Accounts	1,500	1,491
 Transactions	10,000	9,941
 Securities	500	497
 Positions	5,000	4,928
 Cashflows	3,000	2,963
 Total	21,000	20,818
+
+The record differences reflect the removal of records failing the implemented cleansing rules.
 
 Gold Star Schema
 
@@ -220,6 +328,19 @@ dim_date	719
 fact_transactions	9,941
 fact_positions	4,928
 fact_cashflows	2,963
+
+⸻
+
+Documentation
+
+Detailed project documentation:
+
+Document	Description
+Architecture Documentation	Platform architecture and processing layers
+Business Requirements	Business objectives and requirements
+Source-to-Target Mapping	Source datasets and transformation mappings
+
+⸻
 
 Repository Structure
 
@@ -248,13 +369,15 @@ enterprise-databricks-lakehouse/
 └── .github/
     └── workflows/
 
+⸻
+
 Setup and Execution
 
 Prerequisites
 
 * Databricks Free Edition workspace.
 * GitHub account.
-* Basic knowledge of Python, PySpark and Spark SQL.
+* Basic knowledge of Python, PySpark, and Spark SQL.
 
 Execution Steps
 
@@ -266,7 +389,9 @@ Execution Steps
 6. Execute the remaining notebooks in sequence.
 7. Configure the Databricks Workflow for the main pipeline.
 
-The project uses the Unity Catalog catalog:
+Unity Catalog Configuration
+
+The project uses the following Unity Catalog catalog:
 
 de_portfolio
 
@@ -275,6 +400,8 @@ Schemas:
 * bronze
 * silver
 * gold
+
+⸻
 
 Current Limitations
 
@@ -286,6 +413,8 @@ Current Limitations
 * Multi-currency customer balances are aggregated without FX conversion.
 * GitHub Actions currently performs documentation-presence checks rather than notebook testing or deployment.
 
+⸻
+
 Future Enhancements
 
 * Implement Auto Loader for scalable incremental ingestion.
@@ -296,16 +425,27 @@ Future Enhancements
 * Enhance CI/CD with deployment automation.
 * Introduce FX conversion for multi-currency reporting.
 
+⸻
+
 Project Information
 
-Project: Enterprise Databricks Lakehouse
-Architecture: Medallion Architecture
-Platform: Databricks Free Edition
-Language: Python / PySpark
-Storage: Delta Lake
-Governance: Unity Catalog
-Author: Tajamul Hussain
+Attribute	Details
+Project	Enterprise Databricks Lakehouse
+Architecture	Medallion Architecture
+Platform	Databricks Free Edition
+Language	Python / PySpark
+Storage	Delta Lake
+Governance	Unity Catalog
+Data Modeling	Kimball Star Schema
+Author	Tajamul Hussain
 
 ⸻
 
-This is a personal portfolio project developed using synthetic data for demonstrating data engineering architecture and implementation concepts.
+<p align="center">
+  <b>Designed and developed by Tajamul Hussain</b>
+  <br>
+  Senior Data Engineer | Toronto, Canada
+</p>
+<p align="center">
+  <i>This is a personal portfolio project developed using synthetic data for demonstrating data engineering architecture and implementation concepts.</i>
+</p>
