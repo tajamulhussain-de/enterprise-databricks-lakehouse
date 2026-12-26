@@ -2,8 +2,6 @@
 End-to-end enterprise data engineering platform using Azure Databricks, PySpark, Delta Lake, Unity Catalog and Medallion Architecture.
 Enterprise Databricks Lakehouse
 
-End-to-End Financial Data Engineering Platform Using PySpark, Delta Lake, Unity Catalog and Medallion Architecture
-
 Project Overview
 
 This project demonstrates an enterprise-style Lakehouse platform built using Databricks, PySpark, Delta Lake and Unity Catalog.
