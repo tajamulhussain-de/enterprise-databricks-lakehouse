@@ -1,6 +1,6 @@
-Enterprise Databricks Lakehouse
+## Enterprise Databricks Lakehouse
 
-End-to-End Enterprise Data Engineering Platform
+# End-to-End Enterprise Data Engineering Platform
 
 An enterprise-style financial data engineering platform built using Azure Databricks, PySpark, Delta Lake, Unity Catalog, and Medallion Architecture.
 
