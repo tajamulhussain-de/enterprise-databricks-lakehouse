@@ -1,0 +1,24 @@
+name: Lakehouse Project CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  project-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check project documentation
+        run: |
+          test -s README.md
+          test -s docs/architecture.md
+          test -s docs/business_requirements.md
+          test -s docs/source_to_target_mapping.md
+
+          echo "Project documentation check passed."
