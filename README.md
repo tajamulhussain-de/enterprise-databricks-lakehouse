@@ -83,82 +83,51 @@ The platform uses a layered architecture to separate raw ingestion, data transfo
 
 flowchart TB
 
-    subgraph SOURCE["1. SOURCE SYSTEMS"]
-        direction LR
-        A["Financial Data"]
-        B["CSV"]
-        C["JSON"]
-        D["Excel"]
+flowchart LR
 
-        A --> B
-        A --> C
-        A --> D
-    end
+    A["Source Data<br/>CSV | JSON | Excel"] --> B["Bronze<br/>Raw Data"]
 
-    subgraph PROCESSING["2. DATABRICKS LAKEHOUSE"]
-        direction TB
+    B --> C["Silver<br/>Cleansed Data"]
 
-        ING["Data Ingestion Framework"]
+    C --> D["Gold<br/>Business Data"]
 
-        subgraph BRONZE["BRONZE LAYER"]
-            direction LR
-            B1["Raw Delta Tables"]
-            B2["Ingestion Metadata"]
-            B1 --> B2
-        end
+    D --> E["Analytics & Reporting"]
 
-        subgraph SILVER["SILVER LAYER"]
-            direction LR
-            S1["Data Cleansing"]
-            S2["Standardization"]
-            S3["Business Rules"]
-            S4["Referential Integrity"]
-            S1 --> S2 --> S3 --> S4
-        end
+    F["Unity Catalog<br/>Governance"] -.-> B
 
-        subgraph GOLD["GOLD LAYER"]
-            direction LR
-            G1["Aggregate Tables"]
-            G2["Dimensional Model"]
-        end
+    F -.-> C
 
-        ING --> BRONZE
-        BRONZE --> SILVER
-        SILVER --> GOLD
-    end
+    F -.-> D
 
-    subgraph CONSUMPTION["3. DATA CONSUMPTION"]
-        direction LR
-        R["Analytics"]
-        P["Reporting"]
-        R --- P
-    end
+    G["Databricks Workflows<br/>Orchestration"] -.-> B
 
-    subgraph PLATFORM["4. GOVERNANCE & ORCHESTRATION"]
-        direction LR
-        UC["Unity Catalog"]
-        WF["Databricks Workflows"]
-    end
+    G -.-> C
 
-    SOURCE --> ING
-    GOLD --> CONSUMPTION
+    G -.-> D
 
-    UC -.-> PROCESSING
-    WF -.-> ING
-    WF -.-> SILVER
-    WF -.-> GOLD
+    classDef source fill:#eaf2f8,stroke:#2874a6,color:#154360
 
-    classDef source fill:#E8F1FC,stroke:#3973AC,color:#17365D
-    classDef bronze fill:#FCE8D5,stroke:#D9822B,color:#713F12
-    classDef silver fill:#E8E8E8,stroke:#777,color:#333
-    classDef gold fill:#FFF2CC,stroke:#C49A22,color:#664D03
-    classDef platform fill:#E8E2F5,stroke:#8064A2,color:#44305F
+    classDef bronze fill:#fdebd0,stroke:#ca6f1e,color:#784212
 
-    class A,B,C,D source
-    class B1,B2 bronze
-    class S1,S2,S3,S4 silver
-    class G1,G2 gold
-    class UC,WF platform
+    classDef silver fill:#e5e7e9,stroke:#717d7e,color:#273746
+
+    classDef gold fill:#fcf3cf,stroke:#b7950b,color:#7d6608
+
+    classDef analytics fill:#e8f8f5,stroke:#148f77,color:#0e6251
+
+    classDef platform fill:#ebdef0,stroke:#884ea0,color:#512e5f
+
+    class A source
+
+    class B bronze
+
+    class C silver
+
+    class D gold
+
+    class E analytics
+
+    class F,G platform
 
 Architecture Layers
 
