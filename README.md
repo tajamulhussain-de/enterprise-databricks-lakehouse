@@ -81,31 +81,84 @@ Architecture
 
 The platform uses a layered architecture to separate raw ingestion, data transformation, and business-ready analytical datasets.
 
-flowchart TD
-    A[Financial Source Data]
-    A --> B[CSV / JSON / Excel]
-    B --> C[Databricks Ingestion]
-    C --> D[BRONZE LAYER]
-    D --> D1[Raw Delta Tables]
-    D1 --> D2[Ingestion Metadata]
-    D2 --> E[SILVER LAYER]
-    E --> E1[Data Cleansing]
-    E --> E2[Standardization]
-    E --> E3[Business Rules]
-    E --> E4[Referential Integrity]
-    E --> F[GOLD LAYER]
-    F --> G[Aggregate Tables]
-    F --> H[Dimensional Star Schema]
-    G --> I[Analytics and Reporting]
-    H --> I
-    J[Unity Catalog]
-    J -. Governance .-> D
-    J -. Governance .-> E
-    J -. Governance .-> F
-    K[Databricks Workflows]
-    K -. Orchestration .-> C
-    K -. Orchestration .-> E
-    K -. Orchestration .-> F
+flowchart TB
+
+    subgraph SOURCE["1. SOURCE SYSTEMS"]
+        direction LR
+        A["Financial Data"]
+        B["CSV"]
+        C["JSON"]
+        D["Excel"]
+
+        A --> B
+        A --> C
+        A --> D
+    end
+
+    subgraph PROCESSING["2. DATABRICKS LAKEHOUSE"]
+        direction TB
+
+        ING["Data Ingestion Framework"]
+
+        subgraph BRONZE["BRONZE LAYER"]
+            direction LR
+            B1["Raw Delta Tables"]
+            B2["Ingestion Metadata"]
+            B1 --> B2
+        end
+
+        subgraph SILVER["SILVER LAYER"]
+            direction LR
+            S1["Data Cleansing"]
+            S2["Standardization"]
+            S3["Business Rules"]
+            S4["Referential Integrity"]
+            S1 --> S2 --> S3 --> S4
+        end
+
+        subgraph GOLD["GOLD LAYER"]
+            direction LR
+            G1["Aggregate Tables"]
+            G2["Dimensional Model"]
+        end
+
+        ING --> BRONZE
+        BRONZE --> SILVER
+        SILVER --> GOLD
+    end
+
+    subgraph CONSUMPTION["3. DATA CONSUMPTION"]
+        direction LR
+        R["Analytics"]
+        P["Reporting"]
+        R --- P
+    end
+
+    subgraph PLATFORM["4. GOVERNANCE & ORCHESTRATION"]
+        direction LR
+        UC["Unity Catalog"]
+        WF["Databricks Workflows"]
+    end
+
+    SOURCE --> ING
+    GOLD --> CONSUMPTION
+
+    UC -.-> PROCESSING
+    WF -.-> ING
+    WF -.-> SILVER
+    WF -.-> GOLD
+
+    classDef source fill:#E8F1FC,stroke:#3973AC,color:#17365D
+    classDef bronze fill:#FCE8D5,stroke:#D9822B,color:#713F12
+    classDef silver fill:#E8E8E8,stroke:#777,color:#333
+    classDef gold fill:#FFF2CC,stroke:#C49A22,color:#664D03
+    classDef platform fill:#E8E2F5,stroke:#8064A2,color:#44305F
+
+    class A,B,C,D source
+    class B1,B2 bronze
+    class S1,S2,S3,S4 silver
+    class G1,G2 gold
+    class UC,WF platform
 
 Architecture Layers
 
