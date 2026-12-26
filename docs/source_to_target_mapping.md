@@ -1,157 +1,171 @@
-Source-to-Target Mapping (STTM)
+Enterprise Databricks Lakehouse – Source-to-Target Mapping
 
-1. Project Information
+1. Overview
 
-Attribute	Specification
-Project	Enterprise Databricks Lakehouse
-Domain	Financial Services
-Architecture	Medallion Architecture
-Source Systems	Multiple
-Target Platform	Databricks
-Target Format	Delta Lake
+This document describes the source-to-target mappings implemented in the Enterprise Databricks Lakehouse project.
 
-2. Customer Dataset
+It covers the movement and transformation of financial data across the Bronze, Silver, and Gold layers.
 
-Source: customer.csv
+The mapping includes:
 
-Target: silver.customer
+* Source dataset inventory.
+* Bronze-to-Silver transformations.
+* Silver-to-Gold aggregate transformations.
+* Dimensional model mappings.
+* Fact table mappings.
+* Incremental customer processing.
 
-Source Column	Source Type	Target Column	Target Type	Transformation
-customer_id	STRING	customer_id	STRING	Trim
-customer_name	STRING	customer_name	STRING	Trim
-email	STRING	email	STRING	Trim and lowercase
-country	STRING	country	STRING	Trim and standardize case
-created_date	STRING	created_date	DATE	Convert to date
+2. Source Dataset Inventory
 
-Primary Key: customer_id
+Source Dataset	Format	Bronze Table	Silver Table
+Customer	CSV	bronze.customer	silver.customer
+Account	CSV	bronze.account	silver.account
+Transactions	JSON	bronze.transactions	silver.transactions
+Securities	Excel	bronze.securities	silver.securities
+Positions	CSV	bronze.positions	silver.positions
+Cashflows	CSV	bronze.cashflows	silver.cashflows
 
-3. Account Dataset
+All Bronze tables include the following ingestion metadata:
 
-Source: account.csv
+Bronze Column	Description
+_source_system	Source system identifier
+_source_file_name	Original source filename
+_ingestion_timestamp	Ingestion timestamp
+_batch_id	Ingestion batch identifier
 
-Target: silver.account
+3. Bronze-to-Silver Mapping
 
-Source Column	Source Type	Target Column	Target Type	Transformation
-account_id	STRING	account_id	STRING	Trim
-customer_id	STRING	customer_id	STRING	Trim
-account_type	STRING	account_type	STRING	Uppercase
-account_status	STRING	account_status	STRING	Uppercase
-balance	STRING	balance	DECIMAL(18,2)	Convert to decimal
-currency	STRING	currency	STRING	Uppercase
+The Silver layer applies data cleansing, standardization, and type conversion.
 
-Primary Key: account_id
+Source	Target	Transformation
+bronze.customer	silver.customer	Standardize customer attributes, validate mandatory fields and email format
+bronze.account	silver.account	Convert data types, standardize account attributes, validate currency, account status and account type
+bronze.transactions	silver.transactions	Convert transaction fields, standardize values, validate transaction type and status
+bronze.securities	silver.securities	Standardize security attributes and validate security type
+bronze.positions	silver.positions	Convert position fields and validate account and security references
+bronze.cashflows	silver.cashflows	Convert cashflow fields and validate cashflow type
 
-Foreign Key: customer_id
+3.1 Standardization Rules
 
-4. Transactions Dataset
+* Trim leading and trailing spaces from applicable string fields.
+* Convert fields to appropriate data types.
+* Apply configured allowed-value checks.
+* Validate mandatory attributes.
+* Apply email format validation where applicable.
+* Check referential integrity between related datasets.
 
-Source: transactions.json
+3.2 Allowed Values
 
-Target: silver.transactions
+Attribute	Allowed Values
+Currency	USD, GBP, CAD
+Account Status	ACTIVE, INACTIVE, CLOSED
+Account Type	CURRENT, SAVINGS, INVESTMENT
+Transaction Status	SUCCESS, PENDING, FAILED
+Transaction Type	DEPOSIT, WITHDRAWAL, TRANSFER, PURCHASE, SELL
+Security Type	BOND, EQUITY, ETF, MUTUAL_FUND
+Cashflow Type	COUPON, DIVIDEND, INTEREST, REDEMPTION, DISTRIBUTION
 
-Source Column	Source Type	Target Column	Target Type	Transformation
-transaction_id	STRING	transaction_id	STRING	Trim
-account_id	STRING	account_id	STRING	Trim
-transaction_type	STRING	transaction_type	STRING	Uppercase
-amount	STRING	amount	DECIMAL(18,2)	Convert to decimal
-currency	STRING	currency	STRING	Uppercase
-transaction_timestamp	STRING	transaction_timestamp	TIMESTAMP	Convert to timestamp
-transaction_status	STRING	transaction_status	STRING	Uppercase
+4. Silver-to-Gold Aggregate Mapping
 
-Primary Key: transaction_id
+The Gold aggregate tables are derived from the cleansed Silver datasets.
 
-Foreign Key: account_id
+Gold Target	Silver Source	Transformation	Business Purpose
+gold.customer_summary	silver.customer, silver.account	Join customers with accounts and aggregate account balances	Customer-level summary
+gold.account_monthly_transactions	silver.transactions	Aggregate transaction activity by account and month	Monthly account activity
+gold.security_exposure	silver.positions, silver.securities	Join position and security information and aggregate exposure	Security-level exposure
+gold.monthly_cashflows	silver.cashflows	Aggregate cashflow amounts by month	Monthly cashflow reporting
 
-5. Securities Dataset
+5. Gold Dimensional Model Mapping
 
-Source: securities.xlsx
+The dimensional model uses four dimensions and three fact tables.
 
-Target: silver.securities
+5.1 Dimension Tables
 
-Source Column	Source Type	Target Column	Target Type	Transformation
-security_id	STRING	security_id	STRING	Trim
-security_name	STRING	security_name	STRING	Trim
-security_type	STRING	security_type	STRING	Uppercase
-isin	STRING	isin	STRING	Uppercase
-currency	STRING	currency	STRING	Uppercase
-maturity_date	STRING	maturity_date	DATE	Convert to date
+Target Table	Source Table	Business Key	Description
+gold.dim_customer	silver.customer	customer_id	Customer dimension
+gold.dim_account	silver.account	account_id	Account dimension
+gold.dim_security	silver.securities	security_id	Security dimension
+gold.dim_date	Dates derived from fact datasets	date	Calendar dimension
 
-Primary Key: security_id
+Surrogate keys are generated using ROW_NUMBER() ordered by the corresponding natural keys.
 
-6. Positions Dataset
+5.2 Fact Tables
 
-Source: positions.csv
+Target Table	Source Table	Grain	Description
+gold.fact_transactions	silver.transactions	One row per transaction ID	Transaction activity
+gold.fact_positions	silver.positions	One row per account, security, and as-of date	Investment positions
+gold.fact_cashflows	silver.cashflows	One row per cashflow ID	Cashflow activity
 
-Target: silver.positions
+5.3 Fact-to-Dimension Relationships
 
-Source Column	Source Type	Target Column	Target Type	Transformation
-position_id	STRING	position_id	STRING	Trim
-account_id	STRING	account_id	STRING	Trim
-security_id	STRING	security_id	STRING	Trim
-quantity	STRING	quantity	DECIMAL(28,8)	Convert to decimal
-market_value	STRING	market_value	DECIMAL(28,8)	Convert to decimal
-as_of_date	STRING	as_of_date	DATE	Convert to date
+Fact Table	Dimension	Relationship
+fact_transactions	dim_customer	Customer key
+fact_transactions	dim_account	Account key
+fact_transactions	dim_date	Transaction date key
+fact_positions	dim_account	Account key
+fact_positions	dim_security	Security key
+fact_positions	dim_date	As-of date key
+fact_cashflows	dim_account	Account key
+fact_cashflows	dim_security	Security key
+fact_cashflows	dim_date	Cashflow date key
 
-Primary Key: position_id
+Fact tables retain natural business keys alongside the generated dimension surrogate keys.
 
-Foreign Keys:
+6. Incremental Processing Mapping
 
-* account_id
-* security_id
+Notebook 07_incremental_processing demonstrates incremental processing for customer records.
 
-7. Cashflows Dataset
+Source	Target	Processing Logic
+bronze.customer	silver.customer	Identify unprocessed batches, cleanse records, deduplicate by customer ID, and MERGE into Silver
 
-Source: cashflows.csv
+Processing Metadata
 
-Target: silver.cashflows
+The control table is:
 
-Source Column	Source Type	Target Column	Target Type	Transformation
-cashflow_id	STRING	cashflow_id	STRING	Trim
-account_id	STRING	account_id	STRING	Trim
-security_id	STRING	security_id	STRING	Trim
-cashflow_type	STRING	cashflow_type	STRING	Uppercase
-amount	STRING	amount	DECIMAL(28,8)	Convert to decimal
-currency	STRING	currency	STRING	Uppercase
-cashflow_date	STRING	cashflow_date	DATE	Convert to date
+gold.pipeline_batch_control
 
-Primary Key: cashflow_id
+It tracks batch processing information, including:
 
-Foreign Keys:
+* Batch ID.
+* Processing status.
+* Attempt count.
+* Processing timestamps.
+* Error information.
 
-* account_id
-* security_id
+Important: Incremental processing is currently implemented only for the customer dataset. The remaining five datasets use the full-load ingestion and cleansing approach.
 
-8. Data Quality Requirements
+7. Record Count Mapping
 
-Rule ID	Validation	Description
-DQ001	Not Null	Primary keys cannot be null
-DQ002	Uniqueness	Primary keys must be unique
-DQ003	Data Type	Financial amounts must be numeric
-DQ004	Referential Integrity	Account references must exist
-DQ005	Referential Integrity	Security references must exist
-DQ006	Valid Date	Business dates must be valid
-DQ007	Valid Currency	Currency must follow ISO currency codes
-DQ008	Duplicate Detection	Duplicate business records must be identified
+The following table summarizes the implemented Bronze-to-Silver record counts.
 
-9. Metadata Requirements
+Dataset	Bronze Records	Silver Records
+Customer	1,000	998
+Account	1,500	1,491
+Transactions	10,000	9,941
+Securities	500	497
+Positions	5,000	4,928
+Cashflows	3,000	2,963
+Total	21,000	20,818
 
-All applicable Bronze and Silver tables should capture standard technical metadata.
+The differences represent records excluded by the implemented cleansing rules.
 
-Proposed metadata columns:
+8. Mapping Assumptions and Notes
 
-Column	Description
-source_system	Originating source system
-source_file_name	Original source filename
-ingestion_timestamp	File ingestion timestamp
-record_created_timestamp	Record processing timestamp
-record_hash	Hash used for change detection where applicable
+1. Source datasets are synthetic and designed for demonstration.
+2. Bronze ingestion uses full-load overwrite processing.
+3. Silver transformations apply configured cleansing and business rules.
+4. Rejected records are not persisted in a dedicated quarantine table.
+5. Gold aggregate tables are derived from Silver datasets.
+6. Dimension surrogate keys are generated during Gold processing.
+7. Surrogate keys are not guaranteed to remain stable when dimension populations change.
+8. Customer summary balances are aggregated across currencies without FX conversion.
+9. Incremental processing is limited to customer records.
+10. Fact and dimension relationships follow the implemented Gold star schema.
 
-10. Architecture Flow
+⸻
 
-Source Files → Bronze Delta Tables → Silver Delta Tables → Gold Business Tables
-
-Bronze preserves source information and ingestion metadata.
-
-Silver applies standardization, cleansing, validation and deduplication.
-
-Gold provides business-ready fact and dimension datasets.
+Project: Enterprise Databricks Lakehouse
+Source Architecture: Bronze → Silver → Gold
+Data Platform: Databricks Free Edition
+Storage Format: Delta Lake
+Governance: Unity Catalog
